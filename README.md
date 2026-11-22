@@ -61,6 +61,9 @@ rows. The value is `None` when no rows were affected, and it includes client,
 driver, network, and fixed statement overhead rather than measuring server-only
 row-update cost.
 
+For queries that return a result set, driver `rowcount` can mean rows produced;
+the profiler leaves `rows_affected` unset for those observations.
+
 Summaries report `fetch_share_of_client_elapsed` when fetch observations and a
 positive combined client duration are available. This divides total measured
 fetch time by total execute-plus-fetch time for that statement kind. It helps

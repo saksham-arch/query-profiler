@@ -70,7 +70,8 @@ def profile_query(
 
         rows: list[Any] = []
         fetch_ns: Optional[int] = None
-        if cursor.description is not None:
+        has_result_set = cursor.description is not None
+        if has_result_set:
             fetch_started = clock()
             rows = list(cursor.fetchall())
             fetch_ns = clock() - fetch_started
@@ -83,7 +84,9 @@ def profile_query(
             execute_ns=execute_ns,
             fetch_ns=fetch_ns,
             rows_returned=len(rows),
-            rows_affected=rowcount if rowcount >= 0 else None,
+            rows_affected=(
+                rowcount if not has_result_set and rowcount >= 0 else None
+            ),
         )
         return observation, rows
     finally:

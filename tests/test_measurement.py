@@ -26,6 +26,17 @@ class FailingCursor:
         self.closed = True
 
 
+class ResultCursor(FailingCursor):
+    description = (("id",),)
+    rowcount = 2
+
+    def execute(self, sql: str, parameters: tuple[object, ...]) -> None:
+        pass
+
+    def fetchall(self) -> list[tuple[int]]:
+        return [(1,), (2,)]
+
+
 class FakeConnection:
     def __init__(self, cursor: FailingCursor) -> None:
         self._cursor = cursor
@@ -71,6 +82,20 @@ class QueryMeasurementTests(unittest.TestCase):
         self.assertIsNone(observation.fetch_ns)
         self.assertEqual(observation.client_elapsed_ns, 8)
         self.assertTrue(self.connection.in_transaction)
+
+    def test_does_not_treat_result_rowcount_as_affected_rows(self) -> None:
+        cursor = ResultCursor()
+        observation, rows = profile_query(
+            FakeConnection(cursor),
+            "SELECT id FROM events",
+            clock=FakeClock([0, 3, 4, 8]),
+        )
+
+        self.assertEqual(rows, [(1,), (2,)])
+        self.assertEqual(observation.rows_returned, 2)
+        self.assertIsNone(observation.rows_affected)
+        self.assertIsNone(observation.execute_ns_per_affected_row)
+        self.assertTrue(cursor.closed)
 
     def test_row_normalized_fetch_time_is_missing_for_empty_result(self) -> None:
         observation, rows = profile_query(
