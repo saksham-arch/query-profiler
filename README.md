@@ -63,6 +63,8 @@ row-update cost.
 
 For queries that return a result set, driver `rowcount` can mean rows produced;
 the profiler leaves `rows_affected` unset for those observations.
+It also leaves the value unset when a driver reports an unknown or unavailable
+row count, including `-1` or `None`.
 
 Summaries report `fetch_share_of_client_elapsed` when fetch observations and a
 positive combined client duration are available. This divides total measured

@@ -85,7 +85,9 @@ def profile_query(
             fetch_ns=fetch_ns,
             rows_returned=len(rows),
             rows_affected=(
-                rowcount if not has_result_set and rowcount >= 0 else None
+                rowcount
+                if not has_result_set and isinstance(rowcount, int) and rowcount >= 0
+                else None
             ),
         )
         return observation, rows

@@ -37,6 +37,13 @@ class ResultCursor(FailingCursor):
         return [(1,), (2,)]
 
 
+class UnknownRowcountCursor(FailingCursor):
+    rowcount = None
+
+    def execute(self, sql: str, parameters: tuple[object, ...]) -> None:
+        pass
+
+
 class FakeConnection:
     def __init__(self, cursor: FailingCursor) -> None:
         self._cursor = cursor
@@ -93,6 +100,18 @@ class QueryMeasurementTests(unittest.TestCase):
 
         self.assertEqual(rows, [(1,), (2,)])
         self.assertEqual(observation.rows_returned, 2)
+        self.assertIsNone(observation.rows_affected)
+        self.assertIsNone(observation.execute_ns_per_affected_row)
+        self.assertTrue(cursor.closed)
+
+    def test_unknown_write_rowcount_remains_unset(self) -> None:
+        cursor = UnknownRowcountCursor()
+        observation, rows = profile_query(
+            FakeConnection(cursor), "UPDATE events SET name = ?", ("changed",),
+            clock=FakeClock([0, 3]),
+        )
+
+        self.assertEqual(rows, [])
         self.assertIsNone(observation.rows_affected)
         self.assertIsNone(observation.execute_ns_per_affected_row)
         self.assertTrue(cursor.closed)
