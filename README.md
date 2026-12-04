@@ -3,6 +3,9 @@
 A DB-API query measurement primitive that separates execute time from result
 fetch time. Observations retain only the statement kind and numeric metrics;
 SQL text and parameter values are deliberately excluded.
+Directly constructed observations are validated too: durations and row counts
+must be non-negative integers, and returned rows require a fetch phase. This
+prevents malformed inputs from producing misleading summaries.
 
 The statement kind is the first SQL keyword after leading `--` and `/* ... */`
 comments. A common table expression is therefore labeled `WITH`; this is a

@@ -1,7 +1,7 @@
 import sqlite3
 import unittest
 
-from query_profiler import profile_query
+from query_profiler import QueryObservation, profile_query
 
 
 class FakeClock:
@@ -53,6 +53,21 @@ class FakeConnection:
 
 
 class QueryMeasurementTests(unittest.TestCase):
+    def test_direct_observations_reject_invalid_metrics(self) -> None:
+        invalid = (
+            ("", 1, None, 0, None),
+            ("  ", 1, None, 0, None),
+            ("SELECT", -1, None, 0, None),
+            ("SELECT", None, None, 0, None),
+            ("SELECT", 1, True, 0, None),
+            ("SELECT", 1, None, 1, None),
+            ("SELECT", 1, 2, -1, None),
+            ("UPDATE", 1, None, 0, -1),
+        )
+        for fields in invalid:
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                QueryObservation(*fields)
+
     def setUp(self) -> None:
         self.connection = sqlite3.connect(":memory:")
         self.connection.execute("CREATE TABLE events (id INTEGER, name TEXT)")

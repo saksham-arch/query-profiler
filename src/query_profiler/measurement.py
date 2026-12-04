@@ -12,6 +12,19 @@ class QueryObservation:
     rows_returned: int
     rows_affected: Optional[int]
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.statement_kind, str) or not self.statement_kind.strip():
+            raise ValueError("statement_kind must be a non-empty string")
+        for name in ("execute_ns", "fetch_ns", "rows_returned", "rows_affected"):
+            value = getattr(self, name)
+            optional = name in {"fetch_ns", "rows_affected"}
+            if value is None and optional:
+                continue
+            if type(value) is not int or value < 0:
+                raise ValueError(f"{name} must be a non-negative integer")
+        if self.fetch_ns is None and self.rows_returned != 0:
+            raise ValueError("rows_returned requires a fetch phase")
+
     @property
     def client_elapsed_ns(self) -> int:
         """Combined execute and fetch time observed by this client."""
