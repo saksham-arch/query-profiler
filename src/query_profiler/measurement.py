@@ -99,7 +99,7 @@ def profile_query(
             rows_returned=len(rows),
             rows_affected=(
                 rowcount
-                if not has_result_set and isinstance(rowcount, int) and rowcount >= 0
+                if not has_result_set and type(rowcount) is int and rowcount >= 0
                 else None
             ),
         )

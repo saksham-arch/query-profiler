@@ -131,6 +131,16 @@ class QueryMeasurementTests(unittest.TestCase):
         self.assertIsNone(observation.execute_ns_per_affected_row)
         self.assertTrue(cursor.closed)
 
+    def test_boolean_driver_rowcount_is_not_reported_as_affected_rows(self) -> None:
+        cursor = UnknownRowcountCursor()
+        cursor.rowcount = True
+        observation, _ = profile_query(
+            FakeConnection(cursor), "UPDATE events SET name = ?", ("changed",),
+            clock=FakeClock([0, 3]),
+        )
+        self.assertIsNone(observation.rows_affected)
+        self.assertTrue(cursor.closed)
+
     def test_row_normalized_fetch_time_is_missing_for_empty_result(self) -> None:
         observation, rows = profile_query(
             self.connection,
